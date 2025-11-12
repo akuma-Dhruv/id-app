@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ID Back — Specimen</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500&display=swap');
+:root {
+  --font-hindi: 'Noto Serif Devanagari', serif;
+  --font-english: 'Times New Roman', Times, serif;
+}
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .id-card-back {
+      position: relative;
+      width: 85.6mm;
+      height: 54mm;
+      background: url('/bg-back.jpg') no-repeat center/cover;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .field-back {
+      position: absolute;
+      color: #000;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    /* Left vertical "Details as on" */
+    .details-on {
+      position: absolute;
+      top: 14.5mm;
+      left: 3.25mm;
+      writing-mode: sideways-lr;
+      text-orientation: mixed;
+      font-size: 1.5mm;
+      font-family: var(--font-english);
+    }
+
+    /* Address Hindi */
+    .address-hindi {
+      top: 13.5mm;
+      left: 6mm;
+      width: 40mm;
+      font-family:  var(--font-hindi);
+      font-size: 2mm;
+    }
+
+    /* Address English */
+    .address-eng {
+      top: 23mm;
+      left: 6mm;
+      width: 40mm;
+      font-family: var(--font-english);
+      font-size: 2mm;
+    }
+    .address-hindi,
+.address-eng {
+  white-space: pre-wrap;     /* respects newlines and wraps text automatically */
+  word-wrap: break-word;     /* breaks long words if needed */
+  line-height: 1.4;
+  max-width: 40mm;
+  overflow-wrap: anywhere;
+}
+
+    
+
+    /* QR box (right large square) */
+    .qr {
+        position: absolute;
+      top: 11mm;
+      right: 4mm;
+      width: 29mm;
+      height: 29mm;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eee;
+      border: 0.3mm solid #ccc;
+    }
+
+    .qr img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ID number (bottom centered) */
+    .id-number-back {
+      bottom: 9.5mm;
+      left: 48%;
+      transform: translateX(-50%);
+      font-size: 3.1mm;
+      letter-spacing: 0.1mm;
+      font-family: var(--font-english);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="id-card-back">
+
+    <div class="field-back details-on"><%= data.detailsDate || '12/06/2024' %></div>
+
+    <div class="field address-hindi"><%= (data.addressHindi || '123, नमूना मार्ग, नोएडा, उत्तर प्रदेश - 201301').replace(/\n/g, '<br>') %></div>
+    <div class="field address-eng"><%= (data.addressEnglish || '123, Sample Street, Noida, Uttar Pradesh - 201301').replace(/\n/g, '<br>') %></div>
+
+    <div class="qr">
+      <% if (data.qrUrl) { %>
+        <img src="<%= data.qrUrl %>" alt="QR Code" />
+      <% } else { %>
+        QR CODE
+      <% } %>
+    </div>
+
+    <div class="field-back id-number-back"><%= data.idNo || '0000 0000 0000' %></div>
+  </div>
+</body>
+</html>

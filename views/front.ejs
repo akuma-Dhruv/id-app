@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ID Front — Specimen</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@500&display=swap');
+:root {
+  --font-hindi: 'Noto Serif Devanagari', serif;
+  --font-english: 'Times New Roman', Times, serif;
+}
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .id-card {
+      position: relative;
+      width: 85.6mm;
+      height: 54mm;
+      background: url('/bg-front.jpg') no-repeat center/cover;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .field {
+      position: absolute;
+      color: #000;
+      font-weight: 200;
+      line-height: 1;
+    }
+
+    /* --- Positioning: tuned to your layout --- */
+    .photo {
+      position: absolute;
+      top: 12mm;
+      left: 8mm;
+      width: 17mm;
+      height: 20mm;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e9e9e9;
+      border: 0.3mm solid #ccc;
+    }
+
+    .photo img {
+      width:18mm;
+      height: 24mm;
+      object-fit: cover;
+    }
+
+    .name-hindi {
+      top: 13mm;
+      left: 28mm;
+      width: 45mm;
+      font-family:  var(--font-hindi);
+      font-size: 2mm;
+    }
+
+    .name-english {
+      top: 16mm;
+      left: 28mm;
+      width: 45mm;
+      font-family: var(--font-english);
+      font-size: 2mm;
+    }
+
+    .dob {
+      top: 19.75mm;
+      left: 28mm;
+      width: 45mm;
+      font-size: 2mm;
+      font-family: var(--font-english);
+      font-family: var(--font-hindi);
+    }
+    .gender {
+      top: 22mm;
+      left: 28mm;
+      width: 45mm;
+      font-size: 2mm;
+      font-family: var(--font-english);
+    }
+
+    .issue {
+      position: absolute;
+      top: 11.5mm;
+      left: 4mm;
+      writing-mode: sideways-lr;
+      text-orientation: mixed;
+      font-size: 1.5mm;
+      font-weight: 700;
+      font-family: var(--font-english);
+    }
+
+    .id-number {
+      bottom: 5.5mm;
+      left: 48%;
+      transform: translateX(-50%);
+      font-size: 3.1mm;
+      letter-spacing: 0.1mm;
+      font-family: var(--font-english);
+      font-weight: 700;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="id-card">
+
+    <div class="issue"><%= data.issueDate || '12/06/2024' %></div>
+
+    <div class="photo">
+      <% if (data.photoUrl) { %>
+        <img src="<%= data.photoUrl %>" alt="Photo" />
+      <% } else { %>
+        <span style="font-size:5mm;color:#666;">PHOTO</span>
+      <% } %>
+    </div>
+
+    <div class="field name-hindi"><%= data.nameHindi || 'ध्रुव शर्मा' %></div>
+    <div class="field name-english"><%= data.nameEnglish || 'Dhruv Sharma' %></div>
+    <div class="field dob">जन्म तिथि/DOB:<%= data.dob || '22-07-1996' %></div>
+    <div class="field gender"><%= data.gender || 'Male' %></div>
+
+    <div class="field id-number"><%= data.idNo || '0000 0000 0000' %></div>
+  </div>
+</body>
+</html>

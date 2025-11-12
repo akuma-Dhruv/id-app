@@ -1,0 +1,48 @@
+# Node modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+package-lock.json
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+log.txt
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# Build and cache directories
+.cache/
+dist/
+out/
+coverage/
+.vscode/
+.idea/
+
+# Puppeteer Chromium downloads
+.puppeteer/
+chrome-data/
+.user-data/
+
+# Uploaded or generated files
+public/uploads/
+public/temp/
+*.pdf
+
+# Ignore any generated specimen outputs
+aadhaar-specimen.pdf
+id-card.pdf

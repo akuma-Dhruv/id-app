@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>ID Card Generator — Specimen</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .wrapper {
+      max-width: 1000px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    form .row {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    form label {
+      width: 160px;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    select {
+      flex: 1;
+      padding: 6px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 8px 14px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .preview {
+      margin-top: 20px;
+      border: 1px solid #ddd;
+      padding: 15px;
+      background: #fafafa;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <h2>ID Card Generator — Specimen</h2>
+    <form id="cardForm">
+      <!-- Basic Info -->
+      <div class="row"><label>Full Name (English)</label><input name="nameEnglish" /></div>
+      <div class="row"><label>Full Name (Hindi)</label><input name="nameHindi" placeholder="ध्रुव शर्मा" /></div>
+
+      <div class="row"><label>Father’s Name (English)</label><input name="fatherEnglish" /></div>
+      <div class="row"><label>Father’s Name (Hindi)</label><input name="fatherHindi" /></div>
+<div class="row">
+  <label>Gender</label>
+  <select name="gender">
+    <option value="">Select Gender</option>
+    <option value="पुरुष / Male">पुरुष / Male</option>
+    <option value="महिला / Female">महिला / Female</option>
+  </select>
+</div>
+
+
+      <div class="row"><label>Date of Birth</label><input name="dob" placeholder="DD-MM-YYYY" /></div>
+
+      <!-- Address Fields -->
+      <div class="row"><label>Address (House / Street)</label><textarea name="address" rows="2"></textarea></div>
+      <div class="row"><label>City / Town</label><input name="city" /></div>
+      <div class="row"><label>District</label><input name="district" /></div>
+      <div class="row"><label>State</label><input name="state" /></div>
+      <div class="row"><label>Pincode</label><input name="pincode" /></div>
+
+      <!-- Other Details -->
+      <div class="row"><label>Specimen No (ID No)</label><input name="idNo" /></div>
+      <div class="row"><label>Issue Date</label><input name="issueDate" placeholder="DD-MM-YYYY" /></div>
+      <div class="row">
+        <label>Upload Photo</label>
+        <input type="file" id="photoFile" accept="image/*" />
+      </div>
+
+      <button type="button" id="previewBtn">Show Preview</button>
+      <button type="button" id="pdfBtn">Download PDF</button>
+    </form>
+
+    <div class="preview" id="previewArea"></div>
+  </div>
+
+  <script>
+    // === Google Translate Helper ===
+    async function translateToHindi(text) {
+      if (!text) return '';
+      try {
+        const res = await fetch(
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(text)}`
+        );
+        const data = await res.json();
+        return data[0][0][0];
+      } catch (e) {
+        console.warn('Translation failed, using English:', e);
+        return text;
+      }
+    }
+
+    // === Prepare merged data for EJS templates ===
+    async function prepareData(form) {
+      // Handle photo upload
+      const fileInput = document.getElementById('photoFile');
+      if (fileInput && fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        const base64 = await new Promise((resolve) => {
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(file);
+        });
+        data.photoUrl = base64; // send base64-encoded image to backend
+      }
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      // Gender-based prefix logic
+      let prefixEng = '';
+      let prefixHin = '';
+      if (data.gender?.toLowerCase() === 'male') {
+        prefixEng = 'S/O';
+        prefixHin = 'पुत्र';
+      } else if (data.gender?.toLowerCase() === 'female') {
+        prefixEng = 'D/O';
+        prefixHin = 'पुत्री';
+      }
+
+      // Build merged address strings
+      const addressEng = `${prefixEng}: ${data.fatherEnglish || ''}, ${data.address || ''}, ${data.city || ''}, ${data.district || ''}, ${data.state || ''} - ${data.pincode || ''}`.replace(/\s+/g, ' ').trim();
+      data.addressEnglish = addressEng;
+
+      // Translate if Hindi missing
+      if (!data.fatherHindi && data.fatherEnglish)
+        data.fatherHindi = await translateToHindi(data.fatherEnglish);
+
+      if (!data.nameHindi && data.nameEnglish)
+        data.nameHindi = await translateToHindi(data.nameEnglish);
+
+      if (!data.addressHindi && addressEng) {
+        const prefixText = prefixHin ? `${prefixHin}: ` : '';
+        const translatedBody = await translateToHindi(
+          `${data.fatherEnglish || ''}, ${data.address || ''}, ${data.city || ''}, ${data.district || ''}, ${data.state || ''} - ${data.pincode || ''}`
+        );
+        data.addressHindi = prefixText + translatedBody;
+      }
+
+      return data;
+    }
+
+    // === Render Preview ===
+    async function renderPreview(data) {
+      const res = await fetch('/render-html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const html = await res.text();
+      document.getElementById('previewArea').innerHTML = html;
+    }
+
+    // === Event handlers ===
+    document.getElementById('previewBtn').addEventListener('click', async () => {
+      const form = document.getElementById('cardForm');
+      const data = await prepareData(form);
+      renderPreview(data);
+    });
+
+    document.getElementById('pdfBtn').addEventListener('click', async () => {
+      const form = document.getElementById('cardForm');
+      const data = await prepareData(form);
+      const res = await fetch('/generate-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) {
+        alert('Failed to generate PDF');
+        return;
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'id-card-specimen.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+
+</html>
