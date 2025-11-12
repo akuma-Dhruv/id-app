@@ -5,62 +5,7 @@
   <meta charset="utf-8" />
   <title>ID Card Generator — Specimen</title>
   <link rel="stylesheet" href="/style.css" />
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f3f3;
-      margin: 0;
-      padding: 20px;
-    }
-
-    .wrapper {
-      max-width: 1000px;
-      margin: 20px auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    }
-
-    h2 {
-      margin-top: 0;
-      text-align: center;
-    }
-
-    form .row {
-      margin-bottom: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    form label {
-      width: 160px;
-      font-weight: 600;
-    }
-
-    input,
-    textarea,
-    select {
-      flex: 1;
-      padding: 6px;
-      font-size: 14px;
-    }
-
-    button {
-      padding: 8px 14px;
-      margin-top: 10px;
-      cursor: pointer;
-    }
-
-    .preview {
-      margin-top: 20px;
-      border: 1px solid #ddd;
-      padding: 15px;
-      background: #fafafa;
-      border-radius: 6px;
-    }
-  </style>
+ 
 </head>
 
 <body>
@@ -173,15 +118,35 @@
     }
 
     // === Render Preview ===
-    async function renderPreview(data) {
-      const res = await fetch('/render-html', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      const html = await res.text();
-      document.getElementById('previewArea').innerHTML = html;
-    }
+   async function renderPreview(data) {
+  const res = await fetch('/render-html', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  const html = await res.text();
+
+  // Create or reuse an iframe for preview
+  const previewArea = document.getElementById('previewArea');
+  previewArea.innerHTML = ''; // clear old preview
+
+  const iframe = document.createElement('iframe');
+  iframe.style.width = '100%';
+  iframe.style.height = '650px';
+  iframe.style.border = '1px solid #333';
+  iframe.style.borderRadius = '8px';
+  iframe.style.background = '#fff'; // card background
+  iframe.style.boxShadow = '0 2px 12px rgba(255,255,255,0.1)';
+
+  previewArea.appendChild(iframe);
+
+  // Inject HTML into iframe
+  const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+  iframeDoc.open();
+  iframeDoc.write(html);
+  iframeDoc.close();
+}
 
     // === Event handlers ===
     document.getElementById('previewBtn').addEventListener('click', async () => {
